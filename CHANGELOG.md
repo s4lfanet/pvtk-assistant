@@ -1,4 +1,7 @@
 # Changelog
+## 0.7.1-lab
+- Battle/Quest tabs: one "Press Auto/Accept" button (calibrates on first use, then sends one tap), point status shown, clear points. Removed label-only test that cannot work on a canvas UI.
+- Smaller floating panel.
 ## 0.7-lab
 - Added GameAdapter boundary (Reading, Capability, GameAction), MockGameAdapter, AccessibilityGameAdapter.
 - Added four status axes, PresenceTracker, ConnectionManager (bounded retry, backoff), StateLog.
