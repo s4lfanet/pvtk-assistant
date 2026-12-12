@@ -3,6 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
-javac -d "$out" app/src/main/java/id/salfanet/pvtk/{Engine,MockGame,PresenceDisplay}.java tests/EngineTest.java tests/PresenceTest.java
+src=app/src/main/java/id/salfanet/pvtk
+javac -d "$out" $src/{Engine,MockGame,PresenceDisplay,Reading,Capability,GameAction,GameAdapter,Status,StateLog,PresenceTracker,ConnectionManager,MockGameAdapter,AccessibilityGameAdapter}.java tests/EngineTest.java tests/PresenceTest.java tests/StateTest.java
 java -cp "$out" EngineTest
 java -cp "$out" PresenceTest
+java -cp "$out" StateTest

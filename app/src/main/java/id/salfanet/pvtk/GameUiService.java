@@ -16,16 +16,28 @@ import java.util.function.Consumer;
 public final class GameUiService extends AccessibilityService {
     private static GameUiService instance;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private static volatile long lastGameEventAt = -1;
+    private static volatile Status.Accessibility state = Status.Accessibility.DISABLED;
     static boolean ready() { return instance != null; }
-    @Override protected void onServiceConnected() { instance = this; }
-    @Override public void onAccessibilityEvent(AccessibilityEvent event) { }
-    @Override public void onInterrupt() { }
+    static Status.Accessibility state() { return state; }
+    /** True if the PVTK window itself produced an accessibility event within the last windowMs. */
+    static boolean recentGameEvent(long windowMs) {
+        long t = lastGameEventAt;
+        return t >= 0 && android.os.SystemClock.elapsedRealtime() - t <= windowMs;
+    }
+    @Override protected void onServiceConnected() { instance = this; state = Status.Accessibility.READY; }
+    @Override public void onAccessibilityEvent(AccessibilityEvent event) {
+        // Service is package-scoped in XML; re-check anyway. Only a timestamp is kept; no content is read or stored.
+        if (event != null && GamePresence.PACKAGE.contentEquals(event.getPackageName() == null ? "" : event.getPackageName()))
+            lastGameEventAt = android.os.SystemClock.elapsedRealtime();
+    }
+    @Override public void onInterrupt() { state = Status.Accessibility.INTERRUPTED; }
     @Override public boolean onUnbind(android.content.Intent intent) {
-        if (instance == this) instance = null;
+        if (instance == this) { instance = null; state = Status.Accessibility.DISCONNECTED; lastGameEventAt = -1; }
         return super.onUnbind(intent);
     }
     @Override public void onDestroy() {
-        if (instance == this) instance = null;
+        if (instance == this) { instance = null; state = Status.Accessibility.DISCONNECTED; lastGameEventAt = -1; }
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
