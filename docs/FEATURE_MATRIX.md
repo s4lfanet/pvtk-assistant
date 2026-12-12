@@ -15,6 +15,7 @@ Nothing is DEVICE VERIFIED. "UNIT TESTED" means pure-Java tests on a PC, not And
 | Accessibility state axis | IMPLEMENTED | CONNECTING not modelled |
 | State transition log with timestamps | UNIT TESTED | in-memory, Log tab |
 | Emergency Stop (header + notification) | IMPLEMENTED | existing; device test OPEN |
+| Tap result check via before/after screen region | IN PROGRESS | RegionMatcher UNIT TESTED; flow compiled in CI, not device verified |
 | Single exact-label click / calibrated single tap | IMPLEMENTED | existing v0.5, delivery only |
 | Lab quest/battle/farm simulation | UNIT TESTED | simulation only |
 | Real Auto Accept / Submit / Confirm | BLOCKED | no verified state source or result verification |

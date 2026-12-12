@@ -1,4 +1,7 @@
 # Changelog
+## 0.8.1-lab
+- With Screen read ON, every single-tap test (Auto, Accept, Speed) compares the area around the button before and after the tap and reports "screen REACTED" or "NO screen change". This is evidence, not proof the game action worked.
+- Bar polling pauses while a tap test runs (screenshot rate limit).
 ## 0.8.0-lab
 - Screen read (opt-in, Set tab): HP/MP bar fill is estimated from in-memory accessibility screenshots (Android 11+). Bar colour is learned at calibration (two taps, bar full). Result is a percentage only, labelled "(screen)", and N/A whenever the bar cannot be recognised. Screenshots are never stored or sent.
 - Accessibility config now declares canTakeScreenshot; re-enable the service after updating.

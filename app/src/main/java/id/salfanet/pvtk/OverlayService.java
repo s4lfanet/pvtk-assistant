@@ -33,7 +33,7 @@ public class OverlayService extends Service {
    android.content.SharedPreferences pref=points();if(pref.getInt(name+"w",-1)!=screenW()||pref.getInt(name+"h",-1)!=screenH()){liveResult="Set point first / recalibrate after rotation";return;}
    float x=pref.getFloat(name+"x",-1),y=pref.getFloat(name+"y",-1);if(x<0||y<0){liveResult="Set point first";return;}
    engine.stop("Single UI tap test",now());pendingTap=true;int epoch=++actionEpoch;root.setVisibility(View.INVISIBLE);liveResult="Testing one tap";
-   handler.postDelayed(()->{if(!pendingTap||epoch!=actionEpoch||!active)return;if(!GamePresence.status(this).equals("DETECTED / FOREGROUND")){finishTap(epoch,"PVTK foreground not confirmed");return;}try{GameUiService.tap(x,y,result->finishTap(epoch,result));}catch(RuntimeException ex){finishTap(epoch,"Tap error: "+ex.getClass().getSimpleName());}},500);handler.postDelayed(()->{if(pendingTap&&epoch==actionEpoch)finishTap(epoch,"Tap callback timed out");},4000);
+   handler.postDelayed(()->{if(!pendingTap||epoch!=actionEpoch||!active)return;if(!GamePresence.status(this).equals("DETECTED / FOREGROUND")){finishTap(epoch,"PVTK foreground not confirmed");return;}try{tapVerified(epoch,x,y);}catch(RuntimeException ex){finishTap(epoch,"Tap error: "+ex.getClass().getSimpleName());}},500);handler.postDelayed(()->{if(pendingTap&&epoch==actionEpoch)finishTap(epoch,"Tap callback timed out");},4000);
  }
  private void finishTap(int epoch,String result){if(epoch!=actionEpoch||!active||!pendingTap)return;pendingTap=false;root.setVisibility(View.VISIBLE);liveResult=result;engine.note(result);render();}
  private String pointInfo(String name){android.content.SharedPreferences pr=points();if(pr.getInt(name+"w",-1)!=screenW()||pr.getInt(name+"h",-1)!=screenH())return "not set (or screen rotated)";return "saved ("+(int)pr.getFloat(name+"x",-1)+","+(int)pr.getFloat(name+"y",-1)+")";}
@@ -66,7 +66,7 @@ public class OverlayService extends Service {
      }finally{bmp.recycle();}render();}),400);
  }
  private void readBarsOnce(){
-   if(capturing||!screenRead||!GameUiService.ready())return;
+   if(capturing||pendingTap||!screenRead||!GameUiService.ready())return;
    if(!barSet("hp")&&!barSet("mp")){hpPct=Reading.unavailable("Bars not calibrated");mpPct=hpPct;return;}
    capturing=true;
    GameUiService.screenshot(bmp->{capturing=false;if(bmp==null){hpPct=Reading.unavailable("Screenshot failed");mpPct=hpPct;return;}
@@ -80,6 +80,28 @@ public class OverlayService extends Service {
    int[][] rows=new int[3][x1-x0+1];
    for(int r=0;r<3;r++){int yy=Math.max(0,Math.min(bmp.getHeight()-1,y+r-1));for(int i=0;i<rows[r].length;i++)rows[r][i]=bmp.getPixel(x0+i,yy);}
    return BarReader.percent(rows,p.getInt(name+"ref",0),70);
+ }
+
+ /** Signature (8x8 average colours) of the area around a tap point, or null without a usable screenshot. */
+ private int[] sigAt(android.graphics.Bitmap b,float x,float y){
+   if(b==null)return null;float sx=b.getWidth()/(float)screenW(),sy=b.getHeight()/(float)screenH();int half=(int)(dp(26)*sx);
+   int l=Math.max(0,(int)(x*sx)-half),t=Math.max(0,(int)(y*sy)-half),r=Math.min(b.getWidth(),(int)(x*sx)+half),bt=Math.min(b.getHeight(),(int)(y*sy)+half);
+   int w=r-l,h=bt-t;if(w<8||h<8)return null;int[] px=new int[w*h];b.getPixels(px,0,w,l,t,w,h);return RegionMatcher.downsample(px,w,h,8,8);
+ }
+ /** One tap. With Screen read ON, compares the button area before and after and says whether the screen reacted. */
+ private void tapVerified(int epoch,float x,float y){
+   if(!screenRead){GameUiService.tap(x,y,result->finishTap(epoch,result));return;}
+   GameUiService.screenshot(b0->{
+     int[] before=sigAt(b0,x,y);if(b0!=null)b0.recycle();
+     if(epoch!=actionEpoch||!pendingTap)return;
+     GameUiService.tap(x,y,result->{
+       if(before==null||!result.startsWith("Tap delivered")){finishTap(epoch,result+(before==null?" (no screen check)":""));return;}
+       handler.postDelayed(()->{if(epoch!=actionEpoch||!pendingTap)return;
+         GameUiService.screenshot(b1->{int[] after=sigAt(b1,x,y);if(b1!=null)b1.recycle();
+           String v=after==null?"no screen check":(RegionMatcher.changed(before,after,0.04)?"screen REACTED at button (not proof it worked)":"NO screen change at button");
+           finishTap(epoch,result+" | "+v);});},900);
+     });
+   });
  }
  private void clamp(){if(root==null||!root.isAttachedToWindow())return;lp.x=Math.max(0,Math.min(getResources().getDisplayMetrics().widthPixels-root.getWidth(),lp.x));lp.y=Math.max(0,Math.min(getResources().getDisplayMetrics().heightPixels-root.getHeight()-dp(24),lp.y));try{wm.updateViewLayout(root,lp);}catch(RuntimeException ex){stopSelf();}}
  private void buildTab(){content.removeAllViews();detail=text("",11);content.addView(detail);if(tab==0)row(content,"Add test quest",()->engine.add(new Engine.Quest("Lab quest "+seq++,5)),"Clear queue",()->{engine.stop("Queue cleared",now());engine.queue.clear();});if(tab==0){row(content,"Test Accept Quest",()->testLabel("accept quest"),"Test Submit Quest",()->testLabel("submit quest","complete quest"));row(content,"Press Accept",()->pressPoint("accept"),"Re-set Accept point",()->calibrate("accept"));}if(tab==1){row(content,"Press Auto",()->pressPoint("auto"),"Re-set Auto point",()->calibrate("auto"));row(content,"Press Speed (game button)",()->pressPoint("speed"),"Re-set Speed point",()->calibrate("speed"));row(content,"Inspect game UI",()->{liveResult=GameUiService.inspect();engine.note(liveResult);},"Clear points",()->{points().edit().clear().apply();liveResult="Points cleared";});}if(tab==4){row(content,labMode?"Switch to GAME mode":"Switch to LAB mode",()->{engine.stop("Mode changed",now());labMode=!labMode;buildTab();},"Reconnect",()->conn.manualReconnect(now()));row(content,screenRead?"Screen read: ON":"Screen read: OFF",()->{screenRead=!screenRead;if(!screenRead){hpPct=Reading.unavailable("Screen read off");mpPct=hpPct;}},"Clear bars",()->{barPrefs().edit().clear().apply();hpPct=Reading.unavailable("Bars not calibrated");mpPct=hpPct;});row(content,"Set HP bar",()->calibrateBar("hp"),"Set MP bar",()->calibrateBar("mp"));row(content,"Reset lab faults",()->{mock.online=true;mock.manual=false;mock.stalled=false;engine.note("Lab faults reset");},"Inspect game UI",()->{liveResult=GameUiService.inspect();engine.note(liveResult);});row(content,"Toggle manual",()->mock.manual=!mock.manual,"Toggle connection",()->mock.online=!mock.online);row(content,"Toggle stall",()->mock.stalled=!mock.stalled,"Timeout 30/60s",()->engine.timeout=engine.timeout==30000?60000:30000);}render();}
