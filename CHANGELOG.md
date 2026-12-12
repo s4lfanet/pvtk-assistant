@@ -1,4 +1,7 @@
 # Changelog
+## 0.7.2-lab
+- Battle tab: "Press Speed" taps the game's own speed button (calibrated point, one tap, result not verifiable). No speed multiplier is added by the Assistant.
+- Log shows relative times; smaller panel text.
 ## 0.7.1-lab
 - Battle/Quest tabs: one "Press Auto/Accept" button (calibrates on first use, then sends one tap), point status shown, clear points. Removed label-only test that cannot work on a canvas UI.
 - Smaller floating panel.
