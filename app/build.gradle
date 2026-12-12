@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' }
 android { namespace 'id.salfanet.pvtk'; compileSdk 35
- defaultConfig { applicationId 'id.salfanet.pvtk'; minSdk 26; targetSdk 34; versionCode 4; versionName '0.4-lab' }
+ defaultConfig { applicationId 'id.salfanet.pvtk'; minSdk 26; targetSdk 34; versionCode 5; versionName '0.5-lab' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
