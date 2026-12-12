@@ -8,3 +8,6 @@ Grant Usage Access in Android settings, then launch PVTK English. Foreground det
 
 ## v0.5: Opt-in UI interaction tests
 Only for authorized testing. Enable PVTK Lab UI Test in Accessibility settings. The service is package-scoped. Quest/Battle tabs can test an exact accessible control; if the canvas exposes none, calibrate a visible Accept Quest or Auto button, then manually initiate a single tap while that same screen is visible. The overlay temporarily hides. No repeated blind taps. A delivered tap is not proof of game action success. Full auto quest, live telemetry and navigation remain unimplemented. Simulation is separate. Emergency STOP cancels pending tests (an already dispatched tap cannot be undone).
+
+## v0.6: status stability and diagnostics
+Display-only foreground hysteresis labels temporary loss as RECHECKING, not connected. Raw detection still gates calibrated gesture tests. Screen off and revoked permissions are immediate. The panel distinguishes LAB IDLE/RUNNING from PVTK presence. Exact UI tests hide the overlay temporarily and recover after a callback timeout. Lab faults can be reset separately; simulation still does not control real game quests. No claim of runtime validation.

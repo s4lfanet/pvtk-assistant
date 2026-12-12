@@ -28,6 +28,8 @@ final class GamePresence {
     static String status(Context context) {
         if (!installed(context)) return "NOT INSTALLED";
         if (!hasUsageAccess(context)) return "USAGE ACCESS REQUIRED";
+        android.os.PowerManager power = context.getSystemService(android.os.PowerManager.class);
+        if (power != null && !power.isInteractive()) return "SCREEN OFF";
         UsageStatsManager manager = context.getSystemService(UsageStatsManager.class);
         if (manager == null) return "UNKNOWN";
         try {
@@ -49,8 +51,6 @@ final class GamePresence {
                 }
             }
             if (!seen) return "INSTALLED / FOREGROUND UNKNOWN";
-            android.os.PowerManager power = context.getSystemService(android.os.PowerManager.class);
-            if (power != null && !power.isInteractive()) return "SCREEN OFF";
             return targetForeground ? "DETECTED / FOREGROUND" : "NOT IN FOREGROUND";
         } catch (RuntimeException ex) { return "UNKNOWN"; }
     }
