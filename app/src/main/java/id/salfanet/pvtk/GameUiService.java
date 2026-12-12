@@ -41,6 +41,39 @@ public final class GameUiService extends AccessibilityService {
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
+    /**
+     * One screenshot, kept in memory only, delivered on the main thread (null on failure or Android < 11).
+     * Never stored or sent anywhere. Caller must recycle the bitmap.
+     */
+    static void screenshot(Consumer<android.graphics.Bitmap> done) {
+        GameUiService service = instance;
+        if (service == null || android.os.Build.VERSION.SDK_INT < 30 || !GamePresence.PACKAGE.equals(activePackage(service))) { done.accept(null); return; }
+        service.shoot(done);
+    }
+    private static String activePackage(GameUiService service) {
+        AccessibilityNodeInfo root = service.gameRoot();
+        if (root == null) return null;
+        try { return String.valueOf(root.getPackageName()); } finally { root.recycle(); }
+    }
+    @android.annotation.TargetApi(30)
+    private void shoot(Consumer<android.graphics.Bitmap> done) {
+        try {
+            takeScreenshot(android.view.Display.DEFAULT_DISPLAY, getMainExecutor(), new TakeScreenshotCallback() {
+                @Override public void onSuccess(ScreenshotResult result) {
+                    android.graphics.Bitmap hw = null, sw = null;
+                    try {
+                        hw = android.graphics.Bitmap.wrapHardwareBuffer(result.getHardwareBuffer(), result.getColorSpace());
+                        if (hw != null) sw = hw.copy(android.graphics.Bitmap.Config.ARGB_8888, false);
+                    } finally {
+                        if (hw != null) hw.recycle();
+                        result.getHardwareBuffer().close();
+                    }
+                    done.accept(sw);
+                }
+                @Override public void onFailure(int errorCode) { done.accept(null); }
+            });
+        } catch (RuntimeException ex) { done.accept(null); }
+    }
     private AccessibilityNodeInfo gameRoot() {
         PowerManager power = getSystemService(PowerManager.class);
         if (power == null || !power.isInteractive()) return null;

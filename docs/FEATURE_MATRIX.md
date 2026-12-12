@@ -22,7 +22,9 @@ Nothing is DEVICE VERIFIED. "UNIT TESTED" means pure-Java tests on a PC, not And
 | Real Auto Battle toggle + battle state | BLOCKED | same |
 | Quest FSM with per-action verify/timeout/retry | NOT STARTED | design in IMPLEMENTATION_PLAN |
 | Quest queue priority, failed counter | NOT STARTED | Lab queue exists without priority |
-| Real HP/MP/EXP/Copper/bag | BLOCKED | no source; shown as N/A |
+| HP/MP bar percentage from screen | IN PROGRESS | BarReader UNIT TESTED; screenshot + calibration compiled in CI, not device verified |
+| Real EXP/Copper/bag/round via screen | NOT STARTED | needs digit/template recognition from real captures |
+| Real HP/MP absolute values | BLOCKED | screen gives percent only |
 | Farming statistics from real data | BLOCKED | Lab only |
 | Stuck/recovery for real game | BLOCKED | needs state source |
 | Supported speed control | NOT STARTED | game's own speed button not yet examined |

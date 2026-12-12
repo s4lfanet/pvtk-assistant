@@ -1,4 +1,8 @@
 # Changelog
+## 0.8.0-lab
+- Screen read (opt-in, Set tab): HP/MP bar fill is estimated from in-memory accessibility screenshots (Android 11+). Bar colour is learned at calibration (two taps, bar full). Result is a percentage only, labelled "(screen)", and N/A whenever the bar cannot be recognised. Screenshots are never stored or sent.
+- Accessibility config now declares canTakeScreenshot; re-enable the service after updating.
+- BarReader unit tests.
 ## 0.7.2-lab
 - Battle tab: "Press Speed" taps the game's own speed button (calibrated point, one tap, result not verifiable). No speed multiplier is added by the Assistant.
 - Log shows relative times; smaller panel text.

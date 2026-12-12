@@ -1,1 +1,1 @@
-<resources><string name="ui_test_description">Optional PVTK-only UI testing. Reads visible PVTK controls and sends a single tap when you request a test. No automatic background gestures or uploaded screen data.</string></resources>
+<resources><string name="ui_test_description">Optional PVTK-only helper. Sends a single tap when you ask, and, only if you switch Screen read on, takes screenshots of the game to estimate the HP/MP bars. Screenshots stay in memory, are never saved or uploaded.</string></resources>
