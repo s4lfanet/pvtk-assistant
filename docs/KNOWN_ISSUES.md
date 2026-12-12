@@ -5,5 +5,5 @@
 - UsageStats is queried on the main thread every 2 s.
 - Floating panel is still large and uses default buttons.
 - Foreground fix is untested on HyperOS/MIUI/Samsung/Oppo/Vivo and Android 13-16.
-- "Is the game canvas-rendered" is inferred from J2ME resources, not confirmed.
+- Game is canvas/SurfaceView rendered (confirmed in decompiled code); no accessibility nodes for game buttons.
 - Debug-signed only.
